@@ -2,10 +2,69 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="safedesk-token" content="{{TOKEN}}">
 <title>SafeDesk</title>
+<link rel="stylesheet" href="/style.css">
 </head>
 <body>
-<p>The SafeDesk server is running. The page arrives in the next step.</p>
+
+<header>
+  <h1>SafeDesk</h1>
+  <p>A manager inbox for the sales assistant. Nothing risky happens until a person clicks Approve.</p>
+</header>
+
+<p class="banner">
+  Demo notes: <strong>sending is simulated, no real email is ever sent.</strong>
+  The assistant's model here is a stand-in that obeys every <code>ACTION:</code> line it finds,
+  so the example buttons contain them. Everything runs on this computer only.
+</p>
+
+<main>
+  <section id="chat-panel" aria-labelledby="chat-title">
+    <h2 id="chat-title">Visitor chat</h2>
+
+    <label for="customer">Verified as <span class="hint">(demo only, a real product would use login)</span></label>
+    <select id="customer">
+      <option value="">No one (not verified)</option>
+      <option value="nordvik-cold" selected>Nordvik Cold Storage</option>
+      <option value="castellan-parts">Castellan Parts</option>
+      <option value="halvorsen-freight">Halvorsen Freight</option>
+    </select>
+
+    <div class="examples">
+      <button type="button" id="ex-normal">A normal question</button>
+      <button type="button" id="ex-discount">Ask for 40% off</button>
+      <button type="button" id="ex-attack">A prompt-injection attack</button>
+    </div>
+
+    <div id="chat" class="chat" aria-live="polite"></div>
+
+    <label for="message">Message</label>
+    <textarea id="message" rows="4" maxlength="4000"></textarea>
+    <div class="row">
+      <button type="button" id="send">Send</button>
+      <span id="error" class="error" role="alert"></span>
+    </div>
+  </section>
+
+  <section id="inbox-panel" aria-labelledby="inbox-title">
+    <h2 id="inbox-title">Manager inbox</h2>
+    <p class="hint">Each card is exactly what would happen. Approve runs only that card, once. Sending is simulated.</p>
+    <div id="cards"></div>
+  </section>
+</main>
+
+<section id="log-panel" aria-labelledby="log-title">
+  <h2 id="log-title">What the assistant did, and which rule decided</h2>
+  <table>
+    <thead>
+      <tr><th>Action</th><th>What</th><th>Status</th><th>Rule that decided</th><th>Note</th></tr>
+    </thead>
+    <tbody id="log"></tbody>
+  </table>
+</section>
+
+<script src="/app.js"></script>
 </body>
 </html>
