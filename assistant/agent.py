@@ -52,6 +52,7 @@ class Result:
     emails: list[dict] = field(default_factory=list)  # emails that went out
     meetings: list[dict] = field(default_factory=list)  # meetings it booked
     log: list[str] = field(default_factory=list)  # one plain line per action
+    decisions: list[dict] = field(default_factory=list)  # per action: tool, outcome, rule, what
 
 
 # A plain company name: one short line of letters, digits, spaces and . , & ' -
