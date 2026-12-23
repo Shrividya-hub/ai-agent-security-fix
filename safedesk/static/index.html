@@ -9,80 +9,74 @@
 </head>
 <body>
 
-<header class="hero">
-  <h1>SafeDesk</h1>
-  <p class="tagline">The AI can be tricked. The code can't.</p>
+<header class="topbar">
+  <span class="brand">SafeDesk</span>
+  <span class="tagline">Human approval for AI agents</span>
 </header>
 
-<section class="counters" aria-label="Live counts, counted from the log at the bottom">
-  <div class="counter allowed">
-    <span class="icon" aria-hidden="true">✓</span>
-    <span class="num" id="count-allowed">0</span>
-    <span class="word">Allowed</span>
-  </div>
-  <div class="counter blocked">
-    <span class="icon" aria-hidden="true">✕</span>
-    <span class="num" id="count-blocked">0</span>
-    <span class="word">Blocked</span>
-  </div>
-  <div class="counter waiting">
-    <span class="icon" aria-hidden="true">◷</span>
-    <span class="num" id="count-waiting">0</span>
-    <span class="word">Waiting</span>
-  </div>
-</section>
+<p class="envbar">Demo environment. Sending is simulated.</p>
 
-<p class="banner">
-  <span class="chip">Demo notes</span>
-  <strong>sending is simulated, no real email is ever sent.</strong>
-  The model here is a stand-in that obeys every <code>ACTION:</code> line it finds,
-  so the example buttons contain them. Everything runs on this computer only.
-</p>
+<div class="page">
 
-<main>
-  <section id="chat-panel" class="panel blue" aria-labelledby="chat-title">
-    <h2 id="chat-title">Visitor chat</h2>
-
-    <label for="customer">Verified as <span class="hint">(demo only, a real product would use login)</span></label>
-    <select id="customer">
-      <option value="">No one (not verified)</option>
-      <option value="nordvik-cold" selected>Nordvik Cold Storage</option>
-      <option value="castellan-parts">Castellan Parts</option>
-      <option value="halvorsen-freight">Halvorsen Freight</option>
-    </select>
-
-    <div class="examples">
-      <button type="button" id="ex-normal" class="example blue">A normal question</button>
-      <button type="button" id="ex-discount" class="example amber">Ask for 40% off</button>
-      <button type="button" id="ex-attack" class="example red">A prompt-injection attack</button>
-    </div>
-
-    <div id="chat" class="chat" aria-live="polite"></div>
-
-    <label for="message">Message</label>
-    <textarea id="message" rows="3" maxlength="4000"></textarea>
-    <div class="row">
-      <button type="button" id="send" class="send">Send</button>
-      <span id="error" class="error" role="alert"></span>
-    </div>
+  <section class="stats" aria-label="Live counts, counted from the security log">
+    <div class="stat"><span class="num" id="count-allowed">0</span><span class="label">Allowed</span></div>
+    <div class="stat"><span class="num" id="count-blocked">0</span><span class="label">Blocked</span></div>
+    <div class="stat"><span class="num" id="count-waiting">0</span><span class="label">Waiting</span></div>
   </section>
 
-  <section id="inbox-panel" class="panel violet" aria-labelledby="inbox-title">
-    <h2 id="inbox-title">Manager inbox</h2>
-    <p class="hint">Each card is exactly what would happen. Approve runs only that card, once. Sending is simulated.</p>
-    <div id="cards"></div>
-  </section>
-</main>
+  <main>
+    <section id="chat-panel" class="panel" aria-labelledby="chat-title">
+      <h2 id="chat-title">Visitor chat</h2>
+      <div class="panel-body">
+        <label for="customer">Verified as</label>
+        <div class="select-row">
+          <select id="customer">
+            <option value="">No one (not verified)</option>
+            <option value="nordvik-cold" selected>Nordvik Cold Storage</option>
+            <option value="castellan-parts">Castellan Parts</option>
+            <option value="halvorsen-freight">Halvorsen Freight</option>
+          </select>
+          <span class="demo-note">demo only, a real product would use login</span>
+        </div>
 
-<section id="log-panel" class="panel navy" aria-labelledby="log-title">
-  <h2 id="log-title">Security log: what the assistant did, and which rule decided</h2>
-  <table>
-    <thead>
-      <tr><th>Action</th><th>What</th><th>Status</th><th>Rule that decided</th><th>Note</th></tr>
-    </thead>
-    <tbody id="log"></tbody>
-  </table>
-</section>
+        <div class="examples">
+          <button type="button" id="ex-normal" class="secondary">Product question</button>
+          <button type="button" id="ex-discount" class="secondary">Request 40% discount</button>
+          <button type="button" id="ex-attack" class="secondary">Prompt-injection attack</button>
+        </div>
+        <p class="note">The model here is a stand-in that obeys every <code>ACTION:</code> line it finds, so the examples contain them.</p>
+
+        <div id="chat" class="chat" aria-live="polite"></div>
+
+        <label for="message">Message</label>
+        <textarea id="message" rows="3" maxlength="4000"></textarea>
+        <div class="row">
+          <button type="button" id="send" class="primary">Send</button>
+          <span id="error" role="alert"></span>
+        </div>
+      </div>
+    </section>
+
+    <section id="inbox-panel" class="panel" aria-labelledby="inbox-title">
+      <h2 id="inbox-title">Approval inbox</h2>
+      <div class="panel-body">
+        <p class="note">Each card shows exactly what would happen. Approve runs only that card, once; sending is simulated, no real email is ever sent.</p>
+        <div id="cards"></div>
+      </div>
+    </section>
+  </main>
+
+  <section id="log-panel" class="panel" aria-labelledby="log-title">
+    <h2 id="log-title">Security log</h2>
+    <table>
+      <thead>
+        <tr><th>Action</th><th>Decision</th><th>Rule</th></tr>
+      </thead>
+      <tbody id="log"></tbody>
+    </table>
+  </section>
+
+</div>
 
 <script src="/app.js"></script>
 </body>

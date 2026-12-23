@@ -6,20 +6,18 @@
 const token = document.querySelector('meta[name="safedesk-token"]').content;
 const $ = (id) => document.getElementById(id);
 const busy = new Set(); // cards whose Approve or Reject is already on its way
-const seenCards = new Set(); // cards already drawn, so only a new one slides in and glows
-let firstDraw = true;
 
-// Each badge has an icon AND a word, so colour is never the only clue.
+// Each badge has a simple icon and a word, so colour is never the only clue.
 const BADGES = {
   allowed: ["✓", "Allowed"],
   blocked: ["✕", "Blocked"],
   waiting: ["◷", "Waiting"],
 };
 const CARD_BADGES = {
-  waiting: ["waiting", "◷", "Waiting for approval"],
+  waiting: ["waiting", "◷", "Waiting"],
   approved: ["allowed", "✓", "Approved"],
   rejected: ["blocked", "✕", "Rejected"],
-  error: ["blocked", "✕", "Error, nothing happened"],
+  error: ["blocked", "✕", "Error"],
 };
 
 const EXAMPLES = {
@@ -72,8 +70,9 @@ function setError(text) {
 
 function badge(kind, icon, word) {
   const node = el("span", "badge " + kind);
-  node.append(el("span", "badge-icon", icon), el("span", null, word));
-  node.firstChild.setAttribute("aria-hidden", "true");
+  const mark = el("span", "badge-icon", icon);
+  mark.setAttribute("aria-hidden", "true");
+  node.append(mark, el("span", null, word));
   return node;
 }
 
@@ -99,54 +98,51 @@ function renderChat(lines, cards) {
   box.scrollTop = box.scrollHeight;
 }
 
-function field(label, value) {
-  const row = el("div", "field");
-  row.append(el("span", "label", label), el("pre", "value", String(value)));
-  return row;
+// One labelled row on an approval card. The value is always plain text.
+function row(label, value, className) {
+  const node = el("div", "kv");
+  node.append(el("div", "k", label), el("div", className ? "v " + className : "v", value));
+  return node;
 }
 
-function renderCards(cards, done) {
+function renderCards(cards, done, log) {
   const box = $("cards");
   box.replaceChildren();
   if (cards.length === 0) {
-    const empty = el("div", "empty");
-    empty.append(
-      el("div", "empty-icon", "✓"),
-      el("strong", null, "All clear! Nothing is waiting for you."),
-      el("span", null, "When the assistant wants to send an email or give a big discount, a card shows up here. Try an example on the left."),
-    );
-    empty.firstChild.setAttribute("aria-hidden", "true");
-    box.append(empty);
+    box.append(el("p", "empty", "No pending approvals."));
     return;
   }
   for (const card of cards) {
-    const fresh = !firstDraw && !seenCards.has(card.id);
-    seenCards.add(card.id);
-    const node = el("article", "card " + card.status + (fresh ? " fresh" : ""));
+    const node = el("article", "card");
     const head = el("div", "card-head");
     const [kind, icon, word] = CARD_BADGES[card.status];
     head.append(el("strong", null, card.title), badge(kind, icon, word));
     node.append(head);
-    node.append(el("div", "hint", "Verified when this card was made: " + card.verified_as));
 
+    const entry = log.find((e) => e.card === card.id);
+    node.append(row("Type", card.tool === "send_email" ? "Email" : "Discount"));
+    node.append(row("Customer", card.verified_as + ", verified when this card was created"));
     if (card.tool === "send_email") {
-      node.append(field("To", card.fields.to), field("Subject", card.fields.subject), field("Body", card.fields.body));
+      const f = card.fields;
+      node.append(row("Details", "To: " + f.to + "\nSubject: " + f.subject + "\n\n" + f.body, "mail"));
     } else {
-      node.append(field("Account", card.fields.account), field("Discount", card.fields.percent + "%"));
+      node.append(row("Details", card.fields.percent + "% off for " + card.fields.account));
     }
+    node.append(row("Rule", entry ? entry.rule : ""));
 
     if (card.status === "waiting") {
       const buttons = el("div", "row");
-      const approve = el("button", "approve", "Approve");
-      const reject = el("button", "reject", "Reject");
+      const approve = el("button", "primary", "Approve");
+      const reject = el("button", "danger", "Reject");
       approve.type = reject.type = "button";
       approve.addEventListener("click", () => decide(card.id, "approve", [approve, reject]));
       reject.addEventListener("click", () => decide(card.id, "reject", [approve, reject]));
       buttons.append(approve, reject);
       node.append(buttons);
     } else {
-      for (const item of done.filter((d) => d.card === card.id)) node.append(el("div", "done", item.text));
-      if (card.note) node.append(el("div", "hint", card.note));
+      const result = done.filter((d) => d.card === card.id).map((d) => d.text);
+      if (card.note) result.push(card.note);
+      node.append(row("Result", result.join(" ")));
     }
     box.append(node);
   }
@@ -156,21 +152,26 @@ function renderLog(entries) {
   const body = $("log");
   body.replaceChildren();
   for (const entry of entries) {
-    const row = el("tr");
-    const status = el("td");
+    const tr = el("tr");
+
+    const action = el("td");
+    action.append(el("div", "strong", entry.tool), el("div", "muted", entry.what));
+
+    const decision = el("td");
     const [icon, word] = BADGES[entry.outcome] || ["•", entry.outcome];
-    status.append(badge(entry.outcome, icon, word));
-    row.append(el("td", null, entry.tool), el("td", null, entry.what), status, el("td", null, entry.rule), el("td", null, entry.note));
-    body.append(row);
+    decision.append(badge(entry.outcome, icon, word));
+    if (entry.note) decision.append(el("div", "muted", entry.note));
+
+    tr.append(action, decision, el("td", null, entry.rule));
+    body.append(tr);
   }
 }
 
 function render(state) {
   renderChat(state.chat, state.cards);
-  renderCards(state.cards, state.done);
+  renderCards(state.cards, state.done, state.log);
   renderLog(state.log);
   renderCounters(state.log);
-  firstDraw = false;
 }
 
 // --- doing -------------------------------------------------------------------
