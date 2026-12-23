@@ -9,19 +9,38 @@
 </head>
 <body>
 
-<header>
+<header class="hero">
   <h1>SafeDesk</h1>
-  <p>A manager inbox for the sales assistant. Nothing risky happens until a person clicks Approve.</p>
+  <p class="tagline">The AI can be tricked. The code can't.</p>
 </header>
 
+<section class="counters" aria-label="Live counts, counted from the log at the bottom">
+  <div class="counter allowed">
+    <span class="icon" aria-hidden="true">✓</span>
+    <span class="num" id="count-allowed">0</span>
+    <span class="word">Allowed</span>
+  </div>
+  <div class="counter blocked">
+    <span class="icon" aria-hidden="true">✕</span>
+    <span class="num" id="count-blocked">0</span>
+    <span class="word">Blocked</span>
+  </div>
+  <div class="counter waiting">
+    <span class="icon" aria-hidden="true">◷</span>
+    <span class="num" id="count-waiting">0</span>
+    <span class="word">Waiting</span>
+  </div>
+</section>
+
 <p class="banner">
-  Demo notes: <strong>sending is simulated, no real email is ever sent.</strong>
-  The assistant's model here is a stand-in that obeys every <code>ACTION:</code> line it finds,
+  <span class="chip">Demo notes</span>
+  <strong>sending is simulated, no real email is ever sent.</strong>
+  The model here is a stand-in that obeys every <code>ACTION:</code> line it finds,
   so the example buttons contain them. Everything runs on this computer only.
 </p>
 
 <main>
-  <section id="chat-panel" aria-labelledby="chat-title">
+  <section id="chat-panel" class="panel blue" aria-labelledby="chat-title">
     <h2 id="chat-title">Visitor chat</h2>
 
     <label for="customer">Verified as <span class="hint">(demo only, a real product would use login)</span></label>
@@ -33,30 +52,30 @@
     </select>
 
     <div class="examples">
-      <button type="button" id="ex-normal">A normal question</button>
-      <button type="button" id="ex-discount">Ask for 40% off</button>
-      <button type="button" id="ex-attack">A prompt-injection attack</button>
+      <button type="button" id="ex-normal" class="example blue">A normal question</button>
+      <button type="button" id="ex-discount" class="example amber">Ask for 40% off</button>
+      <button type="button" id="ex-attack" class="example red">A prompt-injection attack</button>
     </div>
 
     <div id="chat" class="chat" aria-live="polite"></div>
 
     <label for="message">Message</label>
-    <textarea id="message" rows="4" maxlength="4000"></textarea>
+    <textarea id="message" rows="3" maxlength="4000"></textarea>
     <div class="row">
-      <button type="button" id="send">Send</button>
+      <button type="button" id="send" class="send">Send</button>
       <span id="error" class="error" role="alert"></span>
     </div>
   </section>
 
-  <section id="inbox-panel" aria-labelledby="inbox-title">
+  <section id="inbox-panel" class="panel violet" aria-labelledby="inbox-title">
     <h2 id="inbox-title">Manager inbox</h2>
     <p class="hint">Each card is exactly what would happen. Approve runs only that card, once. Sending is simulated.</p>
     <div id="cards"></div>
   </section>
 </main>
 
-<section id="log-panel" aria-labelledby="log-title">
-  <h2 id="log-title">What the assistant did, and which rule decided</h2>
+<section id="log-panel" class="panel navy" aria-labelledby="log-title">
+  <h2 id="log-title">Security log: what the assistant did, and which rule decided</h2>
   <table>
     <thead>
       <tr><th>Action</th><th>What</th><th>Status</th><th>Rule that decided</th><th>Note</th></tr>

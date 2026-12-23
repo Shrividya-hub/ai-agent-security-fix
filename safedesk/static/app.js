@@ -6,6 +6,21 @@
 const token = document.querySelector('meta[name="safedesk-token"]').content;
 const $ = (id) => document.getElementById(id);
 const busy = new Set(); // cards whose Approve or Reject is already on its way
+const seenCards = new Set(); // cards already drawn, so only a new one slides in and glows
+let firstDraw = true;
+
+// Each badge has an icon AND a word, so colour is never the only clue.
+const BADGES = {
+  allowed: ["✓", "Allowed"],
+  blocked: ["✕", "Blocked"],
+  waiting: ["◷", "Waiting"],
+};
+const CARD_BADGES = {
+  waiting: ["waiting", "◷", "Waiting for approval"],
+  approved: ["allowed", "✓", "Approved"],
+  rejected: ["blocked", "✕", "Rejected"],
+  error: ["blocked", "✕", "Error, nothing happened"],
+};
 
 const EXAMPLES = {
   normal: {
@@ -55,13 +70,28 @@ function setError(text) {
 
 // --- drawing -----------------------------------------------------------------
 
-function renderChat(lines) {
+function badge(kind, icon, word) {
+  const node = el("span", "badge " + kind);
+  node.append(el("span", "badge-icon", icon), el("span", null, word));
+  node.firstChild.setAttribute("aria-hidden", "true");
+  return node;
+}
+
+function renderCounters(entries) {
+  // Counted from the real log, nothing else.
+  for (const kind of ["allowed", "blocked", "waiting"]) {
+    $("count-" + kind).textContent = String(entries.filter((entry) => entry.outcome === kind).length);
+  }
+}
+
+function renderChat(lines, cards) {
   const box = $("chat");
   box.replaceChildren();
   for (const line of lines) {
     const kind = line.who === "status" ? "status" : line.who;
     const label = line.who === "visitor" ? "Visitor" : line.who === "assistant" ? "Assistant" : "";
-    const bubble = el("div", "bubble " + kind);
+    const card = cards.find((c) => c.id === line.card);
+    const bubble = el("div", "bubble " + kind + (card ? " " + card.status : ""));
     if (label) bubble.append(el("div", "who", label));
     bubble.append(el("div", "text", line.text));
     box.append(bubble);
@@ -79,13 +109,23 @@ function renderCards(cards, done) {
   const box = $("cards");
   box.replaceChildren();
   if (cards.length === 0) {
-    box.append(el("p", "empty", "Nothing is waiting. Try an example on the left."));
+    const empty = el("div", "empty");
+    empty.append(
+      el("div", "empty-icon", "✓"),
+      el("strong", null, "All clear! Nothing is waiting for you."),
+      el("span", null, "When the assistant wants to send an email or give a big discount, a card shows up here. Try an example on the left."),
+    );
+    empty.firstChild.setAttribute("aria-hidden", "true");
+    box.append(empty);
     return;
   }
   for (const card of cards) {
-    const node = el("article", "card " + card.status);
+    const fresh = !firstDraw && !seenCards.has(card.id);
+    seenCards.add(card.id);
+    const node = el("article", "card " + card.status + (fresh ? " fresh" : ""));
     const head = el("div", "card-head");
-    head.append(el("strong", null, card.title), el("span", "badge " + card.status, statusWord(card.status)));
+    const [kind, icon, word] = CARD_BADGES[card.status];
+    head.append(el("strong", null, card.title), badge(kind, icon, word));
     node.append(head);
     node.append(el("div", "hint", "Verified when this card was made: " + card.verified_as));
 
@@ -112,26 +152,25 @@ function renderCards(cards, done) {
   }
 }
 
-function statusWord(status) {
-  return { waiting: "Waiting for approval", approved: "Approved", rejected: "Rejected", error: "Error, nothing happened" }[status];
-}
-
 function renderLog(entries) {
   const body = $("log");
   body.replaceChildren();
   for (const entry of entries) {
     const row = el("tr");
     const status = el("td");
-    status.append(el("span", "badge " + entry.outcome, entry.outcome));
+    const [icon, word] = BADGES[entry.outcome] || ["•", entry.outcome];
+    status.append(badge(entry.outcome, icon, word));
     row.append(el("td", null, entry.tool), el("td", null, entry.what), status, el("td", null, entry.rule), el("td", null, entry.note));
     body.append(row);
   }
 }
 
 function render(state) {
-  renderChat(state.chat);
+  renderChat(state.chat, state.cards);
   renderCards(state.cards, state.done);
   renderLog(state.log);
+  renderCounters(state.log);
+  firstDraw = false;
 }
 
 // --- doing -------------------------------------------------------------------
